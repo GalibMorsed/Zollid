@@ -1,0 +1,39 @@
+// Express application entry point.
+import cors from 'cors';
+import dotenv from 'dotenv';
+import express from 'express';
+import authRoutes from './routes/auth.js';
+import employeeRoutes from './routes/employee.js';
+import managerRoutes from './routes/manager.js';
+
+dotenv.config();
+
+const app = express();
+const port = process.env.PORT || 5050;
+
+// Allow the Vite frontend to call the API during local development.
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+app.use(express.json());
+
+// Lightweight endpoint for checking that the backend process is alive.
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true });
+});
+
+app.use('/api/auth', authRoutes);
+app.use('/api/employee', employeeRoutes);
+app.use('/api/manager', managerRoutes);
+
+// Central error handler for upload limits and unexpected route errors.
+app.use((err, _req, res, _next) => {
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(400).json({ message: 'File must be 5MB or smaller' });
+  }
+
+  return res.status(500).json({ message: 'Unexpected server error' });
+});
+
+// Starts the HTTP server on the configured port.
+app.listen(port, () => {
+  console.log(`Server running on port ${port}`);
+});

@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+client/.env
+server/.env
+supabase/
+.DS_Store
+*.log
+brief.txt
