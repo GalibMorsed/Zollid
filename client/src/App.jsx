@@ -1,7 +1,9 @@
 // App-level route composition for the single-page frontend.
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
-import Login from './pages/Login.jsx';
+import EmployeeLogin from './pages/EmployeeLogin.jsx';
+import EmployeeRegister from './pages/EmployeeRegister.jsx';
+import ManagerLogin from './pages/ManagerLogin.jsx';
 import ApplyLeave from './pages/employee/ApplyLeave.jsx';
 import EmployeeDashboard from './pages/employee/EmployeeDashboard.jsx';
 import LeaveHistory from './pages/employee/LeaveHistory.jsx';
@@ -13,7 +15,10 @@ import { RouterProvider, useRouter } from './router/RouterContext.jsx';
 function App() {
   const { path } = useRouter();
   const routes = {
-    '/login': <Login />,
+    '/login': <ManagerLogin />,
+    '/manager/login': <ManagerLogin />,
+    '/employee/login': <EmployeeLogin />,
+    '/employee/register': <EmployeeRegister />,
     '/employee': <ProtectedRoute role="employee"><EmployeeDashboard /></ProtectedRoute>,
     '/employee/apply': <ProtectedRoute role="employee"><ApplyLeave /></ProtectedRoute>,
     '/employee/history': <ProtectedRoute role="employee"><LeaveHistory /></ProtectedRoute>,
@@ -22,10 +27,10 @@ function App() {
   };
 
   if (path === '/') {
-    return <Login />;
+    return <ManagerLogin />;
   }
 
-  return routes[path] || <Login />;
+  return routes[path] || <ManagerLogin />;
 }
 
 // Wraps the application with shared routing and authentication state.

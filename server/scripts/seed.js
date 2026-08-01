@@ -1,9 +1,11 @@
+// Demo data seeding script for manager, employees, and sample leave requests.
 import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
 import { createClient } from '@supabase/supabase-js';
 
 dotenv.config();
 
+// Uses the service role key because seed data must bypass row-level security.
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
   auth: { autoRefreshToken: false, persistSession: false }
 });
@@ -14,6 +16,7 @@ const users = [
   { username: 'employee2', password: 'Employee@123', role: 'employee' }
 ];
 
+// Creates or updates a user with a fresh bcrypt password hash.
 async function upsertUser(user) {
   const password_hash = await bcrypt.hash(user.password, 10);
   const { data, error } = await supabase
@@ -26,9 +29,11 @@ async function upsertUser(user) {
   return data;
 }
 
+// Seeds demo accounts first, then creates sample leave workflow records.
 async function main() {
   const saved = {};
 
+  // Store users by username so leave records can reference their generated IDs.
   for (const user of users) {
     const row = await upsertUser(user);
     saved[row.username] = row;
@@ -57,6 +62,7 @@ async function main() {
   console.log('Seed data ready');
 }
 
+// Fail fast with a useful console error if credentials or tables are missing.
 main().catch((error) => {
   console.error(error);
   process.exit(1);

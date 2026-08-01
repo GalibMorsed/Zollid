@@ -12,7 +12,7 @@ function DataTable({ rows, columns }) {
         <tbody>
           {rows.map((row) => (
             <tr key={row.id}>
-              {columns.map(([label, render]) => <td key={label}>{render(row)}</td>)}
+              {columns.map(([label, render]) => <td key={label} className={`col-${label.toLowerCase().replace(/\s+/g, '-')}`}>{render(row)}</td>)}
             </tr>
           ))}
         </tbody>

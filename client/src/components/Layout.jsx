@@ -6,12 +6,13 @@ import NavLink from './NavLink.jsx';
 // Renders the header, role-specific navigation, and page content area.
 function Layout({ children }) {
   const { user, logout } = useAuth();
-  const { navigate } = useRouter();
+  const { navigate, path } = useRouter();
 
   // Clears the browser session and returns the user to the login page.
   function handleLogout() {
+    const loginPath = user?.role === 'employee' ? '/employee/login' : '/manager/login';
     logout();
-    navigate('/login');
+    navigate(loginPath);
   }
 
   return (
@@ -21,10 +22,21 @@ function Layout({ children }) {
           <p className="eyebrow">Employee Leave</p>
           <h1>Management System</h1>
         </div>
-        {user && (
+        {user ? (
           <div className="topbar-actions">
-            <span>{user.username}</span>
-            <button className="secondary" onClick={handleLogout}>Logout</button>
+            <div className="user-profile">
+              <div className="avatar">{user.username.charAt(0).toUpperCase()}</div>
+              <span className="username">{user.username}</span>
+            </div>
+            <button className="secondary logout-btn" onClick={handleLogout}>Logout</button>
+          </div>
+        ) : (
+          <div className="topbar-actions">
+            {path === '/manager/login' || path === '/login' ? (
+              <button className="secondary" onClick={() => navigate('/employee/login')}>Employee Login</button>
+            ) : (
+              <button className="secondary" onClick={() => navigate('/manager/login')}>Manager Login</button>
+            )}
           </div>
         )}
       </header>

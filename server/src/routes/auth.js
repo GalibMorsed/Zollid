@@ -1,4 +1,4 @@
-// Authentication routes for employee registration and user login.
+// Authentication routes for employee registration and role-specific login.
 import bcrypt from 'bcryptjs';
 import express from 'express';
 import { supabase } from '../config/supabase.js';
@@ -55,10 +55,14 @@ router.post('/register', async (req, res) => {
   return res.status(201).json({ user: publicUser(data), token: signToken(data) });
 });
 
-// Authenticates an employee or the predefined manager and returns a JWT.
-router.post('/login', async (req, res) => {
+// Authenticates one role and returns a JWT.
+async function loginForRole(req, res, role) {
   const username = String(req.body.username || '').trim().toLowerCase();
   const password = String(req.body.password || '');
+
+  if (!username || !password) {
+    return res.status(400).json({ message: 'Username and password are required' });
+  }
 
   const { data: user, error } = await supabase
     .from('app_users')
@@ -70,6 +74,10 @@ router.post('/login', async (req, res) => {
     return res.status(401).json({ message: 'Invalid credentials' });
   }
 
+  if (user.role !== role) {
+    return res.status(401).json({ message: 'Invalid credentials for this login page' });
+  }
+
   // Compare the submitted password against the stored bcrypt hash.
   const passwordMatches = await bcrypt.compare(password, user.password_hash);
 
@@ -78,6 +86,22 @@ router.post('/login', async (req, res) => {
   }
 
   return res.json({ user: publicUser(user), token: signToken(user) });
+}
+
+// Authenticates an employee and returns a JWT.
+router.post('/employee/login', async (req, res) => {
+  return loginForRole(req, res, 'employee');
+});
+
+// Authenticates the predefined manager and returns a JWT.
+router.post('/manager/login', async (req, res) => {
+  return loginForRole(req, res, 'manager');
+});
+
+// Backward-compatible login endpoint for old clients.
+router.post('/login', async (req, res) => {
+  const username = String(req.body.username || '').trim().toLowerCase();
+  return loginForRole(req, res, username === managerUsername ? 'manager' : 'employee');
 });
 
 // Returns the current JWT payload for simple session checks.

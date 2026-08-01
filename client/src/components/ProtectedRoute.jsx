@@ -10,7 +10,7 @@ function ProtectedRoute({ role, children }) {
 
   useEffect(() => {
     if (!user) {
-      navigate('/login');
+      navigate(role === 'employee' ? '/employee/login' : '/manager/login');
     } else if (role && user.role !== role) {
       navigate(user.role === 'manager' ? '/manager' : '/employee');
     }
