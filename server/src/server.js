@@ -11,8 +11,25 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT || 5050;
 
-// Allow the Vite frontend to call the API during local development.
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+const allowedOrigins = [
+  'http://localhost:5173',
+  'https://zollid.vercel.app',
+  ...(process.env.CLIENT_URL || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+];
+
+// Allow the Vite frontend to call the API from local and deployed origins.
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`CORS blocked origin: ${origin}`));
+  }
+}));
 app.use(express.json());
 
 // Friendly root response for deployed backend URLs.
