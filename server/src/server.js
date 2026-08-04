@@ -15,6 +15,15 @@ const port = process.env.PORT || 5050;
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
 app.use(express.json());
 
+// Friendly root response for deployed backend URLs.
+app.get('/', (_req, res) => {
+  res.json({
+    ok: true,
+    name: 'Zollid API',
+    health: '/api/health'
+  });
+});
+
 // Lightweight endpoint for checking that the backend process is alive.
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
@@ -33,7 +42,11 @@ app.use((err, _req, res, _next) => {
   return res.status(500).json({ message: 'Unexpected server error' });
 });
 
-// Starts the HTTP server on the configured port.
-app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
-});
+// Vercel imports the Express app as a serverless handler; local Node starts it.
+if (process.env.VERCEL !== '1') {
+  app.listen(port, () => {
+    console.log(`Server running on port ${port}`);
+  });
+}
+
+export default app;
